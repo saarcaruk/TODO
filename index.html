@@ -3,230 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>todo.py — קוד המקור</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<title>רשימת משימות</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a18; min-height: 100vh; padding: 2rem 1rem; }
-  .container { max-width: 860px; margin: 0 auto; }
-
-  .header { margin-bottom: 1.5rem; }
-  .header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
-  .header p { font-size: 14px; color: #5f5e5a; }
-
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
-  .stat { background: #fff; border: 0.5px solid #d3d1c7; border-radius: 10px; padding: 14px 16px; }
-  .stat-label { font-size: 12px; color: #888780; margin-bottom: 4px; }
-  .stat-value { font-size: 22px; font-weight: 500; color: #1a1a18; }
-
-  .functions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
-  .fn-badge { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 99px; cursor: pointer; transition: opacity .15s; border: none; font-family: 'SFMono-Regular', Consolas, monospace; }
-  .fn-badge:hover { opacity: 0.75; }
-  .fn-add    { background: #E1F5EE; color: #0F6E56; }
-  .fn-list   { background: #E6F1FB; color: #0C447C; }
-  .fn-done   { background: #EAF3DE; color: #27500A; }
-  .fn-delete { background: #FAECE7; color: #712B13; }
-  .fn-helper { background: #F1EFE8; color: #444441; }
-
-  .code-card { background: #fff; border: 0.5px solid #d3d1c7; border-radius: 12px; overflow: hidden; }
-  .code-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 0.5px solid #d3d1c7; background: #f9f8f5; }
-  .code-filename { font-size: 13px; font-weight: 500; color: #444441; font-family: 'SFMono-Regular', Consolas, monospace; }
-  .copy-btn { font-size: 12px; background: #fff; border: 0.5px solid #d3d1c7; border-radius: 6px; padding: 4px 10px; cursor: pointer; color: #5f5e5a; transition: background .15s; }
-  .copy-btn:hover { background: #f1efe8; }
-
-  pre { margin: 0 !important; border-radius: 0 !important; }
-  pre code.hljs { padding: 1.25rem 1.5rem !important; font-size: 13px !important; line-height: 1.7 !important; direction: ltr; text-align: left; display: block; background: #fff !important; }
-
-  .highlight-line { background: #fffbea !important; display: block; margin: 0 -1.5rem; padding: 0 1.5rem; }
-
-  .section-label { font-size: 11px; font-weight: 500; color: #888780; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
-
-  @media (max-width: 500px) {
-    .stats { grid-template-columns: 1fr 1fr; }
-  }
+  .app { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #888780; margin-bottom: 1.25rem; }
+  .add-row { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+  .add-row input { flex: 1; padding: 10px 14px; font-size: 14px; border: 0.5px solid #d3d1c7; border-radius: 8px; background: #fff; font-family: inherit; outline: none; }
+  .add-row input:focus { border-color: #888780; }
+  .add-row button { padding: 10px 16px; font-size: 14px; background: #1a1a18; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .add-row button:hover { background: #444441; }
+  .filters { display: flex; gap: 6px; margin-bottom: 1rem; }
+  .filter-btn { font-size: 12px; padding: 4px 12px; border-radius: 99px; border: 0.5px solid #d3d1c7; background: #f1efe8; color: #888780; cursor: pointer; }
+  .filter-btn.active { background: #1a1a18; color: #fff; border-color: #1a1a18; }
+  .task-list { display: flex; flex-direction: column; gap: 6px; }
+  .task-item { display: flex; align-items: center; gap: 10px; background: #fff; border: 0.5px solid #d3d1c7; border-radius: 8px; padding: 10px 14px; transition: opacity .2s; }
+  .task-item.done { opacity: 0.5; }
+  .task-check { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #b4b2a9; background: transparent; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .task-check.checked { background: #1D9E75; border-color: #1D9E75; }
+  .task-check.checked::after { content: ''; display: block; width: 5px; height: 9px; border: 2px solid #fff; border-top: none; border-left: none; transform: rotate(45deg) translate(-1px, -1px); }
+  .task-text { flex: 1; font-size: 14px; line-height: 1.4; }
+  .task-item.done .task-text { text-decoration: line-through; color: #888780; }
+  .delete-btn { font-size: 18px; color: #b4b2a9; background: none; border: none; cursor: pointer; padding: 0 2px; opacity: 0; }
+  .task-item:hover .delete-btn { opacity: 1; }
+  .empty { text-align: center; font-size: 13px; color: #b4b2a9; padding: 2rem 0; }
+  .stats-row { display: flex; justify-content: space-between; font-size: 12px; color: #888780; margin-top: 1rem; padding-top: 1rem; border-top: 0.5px solid #d3d1c7; }
 </style>
 </head>
 <body>
-<div class="container">
-
-  <div class="header">
-    <h1>todo.py</h1>
-    <p>כלי CLI לניהול משימות — קוד מקור</p>
+<div class="app">
+  <h1>רשימת משימות</h1>
+  <p class="subtitle" id="date-label"></p>
+  <div class="add-row">
+    <input type="text" id="new-task" placeholder="משימה חדשה..." onkeydown="if(event.key==='Enter') addTask()">
+    <button onclick="addTask()">+ הוסף</button>
   </div>
-
-  <div class="stats">
-    <div class="stat">
-      <div class="stat-label">שורות קוד</div>
-      <div class="stat-value">95</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">פונקציות</div>
-      <div class="stat-value">8</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">פקודות</div>
-      <div class="stat-value">4</div>
-    </div>
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all', this)">הכל</button>
+    <button class="filter-btn" onclick="setFilter('active', this)">פתוחות</button>
+    <button class="filter-btn" onclick="setFilter('done', this)">הושלמו</button>
   </div>
-
-  <p class="section-label">פונקציות — לחץ לקפוץ לשורה</p>
-  <div class="functions">
-    <button class="fn-badge fn-add"    onclick="jumpTo(22)">cmd_add</button>
-    <button class="fn-badge fn-list"   onclick="jumpTo(31)">cmd_list</button>
-    <button class="fn-badge fn-done"   onclick="jumpTo(42)">cmd_done</button>
-    <button class="fn-badge fn-delete" onclick="jumpTo(50)">cmd_delete</button>
-    <button class="fn-badge fn-helper" onclick="jumpTo(13)">load / save</button>
-    <button class="fn-badge fn-helper" onclick="jumpTo(58)">_resolve_index</button>
-    <button class="fn-badge fn-helper" onclick="jumpTo(69)">_check_range</button>
-    <button class="fn-badge fn-helper" onclick="jumpTo(74)">usage</button>
+  <div class="task-list" id="task-list"></div>
+  <div class="stats-row">
+    <span id="stats-open"></span>
+    <span id="stats-done"></span>
   </div>
-
-  <div class="code-card">
-    <div class="code-header">
-      <span class="code-filename">todo.py</span>
-      <button class="copy-btn" onclick="copyCode()">העתק קוד</button>
-    </div>
-    <pre><code class="language-python" id="code-block">#!/usr/bin/env python3
-
-import sys
-import json
-import os
-
-TODO_FILE = os.path.expanduser("~/.todo_tasks.json")
-
-
-def load():
-    if not os.path.exists(TODO_FILE):
-        return []
-    with open(TODO_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def save(tasks):
-    with open(TODO_FILE, "w", encoding="utf-8") as f:
-        json.dump(tasks, f, ensure_ascii=False, indent=2)
-
-
-def cmd_add(args):
-    task = " ".join(args)
-    if not task:
-        print("שגיאה: יש לספק תיאור משימה")
-        sys.exit(1)
-    tasks = load()
-    tasks.append({"task": task, "done": False})
-    save(tasks)
-    print(f"✓ משימה #{len(tasks)} נוספה: {task}")
-
-
-def cmd_list():
-    tasks = load()
-    if not tasks:
-        print("אין משימות כרגע.")
-        return
-    print("\n📋 רשימת משימות:")
-    print("─────────────────")
-    for i, t in enumerate(tasks, 1):
-        mark = "✓" if t["done"] else " "
-        print(f"  {i}. [{mark}] {t['task']}")
-    print()
-
-
-def cmd_done(args):
-    tasks = load()
-    num = _resolve_index(args, tasks)
-    _check_range(num, tasks)
-    tasks[num - 1]["done"] = True
-    save(tasks)
-    print(f"✓ משימה #{num} סומנה כהושלמה: {tasks[num - 1]['task']}")
-
-
-def cmd_delete(args):
-    tasks = load()
-    num = _resolve_index(args, tasks)
-    _check_range(num, tasks)
-    removed = tasks.pop(num - 1)
-    save(tasks)
-    print(f"🗑 משימה #{num} נמחקה: {removed['task']}")
-
-
-def _resolve_index(args, tasks):
-    """מחזיר אינדקס (1-based) לפי מספר או שם משימה."""
-    query = " ".join(args)
-    if query.isdigit():
-        return int(query)
-    for i, t in enumerate(tasks, 1):
-        if query.lower() in t["task"].lower():
-            return i
-    print(f"שגיאה: לא נמצאה משימה עם הטקסט: {query}")
-    sys.exit(1)
-
-
-def _check_range(num, tasks):
-    if num < 1 or num > len(tasks):
-        print(f"שגיאה: משימה #{num} לא קיימת (יש {len(tasks)} משימות)")
-        sys.exit(1)
-
-
-def usage():
-    print("שימוש:")
-    print('  todo add "משימה"   — מוסיף משימה')
-    print("  todo list           — מציג את כל המשימות")
-    print("  todo done <מספר>    — מסמן משימה כהושלמה")
-    print("  todo delete <מספר>  — מוחק משימה")
-
-
-COMMANDS = {
-    "add": cmd_add,
-    "list": lambda _: cmd_list(),
-    "done": cmd_done,
-    "delete": cmd_delete,
-}
-
-if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in COMMANDS:
-        usage()
-        sys.exit(0)
-    COMMANDS[sys.argv[1]](sys.argv[2:])
-</code></pre>
-  </div>
-
 </div>
-
 <script>
-hljs.highlightAll();
-
-function jumpTo(lineNum) {
-  const block = document.getElementById('code-block');
-  const lines = block.querySelectorAll('.hljs-ln-line') || [];
-  document.querySelectorAll('.highlight-line').forEach(el => el.classList.remove('highlight-line'));
-
-  const codeLines = block.innerHTML.split('\n');
-  if (lineNum <= codeLines.length) {
-    const wrapped = codeLines.map((line, i) => {
-      if (i === lineNum - 1) return `<span class="highlight-line">${line}</span>`;
-      return line;
-    }).join('\n');
-    block.innerHTML = wrapped;
+  let tasks = JSON.parse(localStorage.getItem('todo-tasks') || '[]');
+  let filter = 'all';
+  const days = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+  const now = new Date();
+  document.getElementById('date-label').textContent = `יום ${days[now.getDay()]}, ${now.toLocaleDateString('he-IL')}`;
+  function save() { localStorage.setItem('todo-tasks', JSON.stringify(tasks)); }
+  function render() {
+    const list = document.getElementById('task-list');
+    const filtered = tasks.filter(t => filter === 'all' ? true : filter === 'done' ? t.done : !t.done);
+    if (!filtered.length) { list.innerHTML = '<div class="empty">אין משימות להצגה</div>'; }
+    else { list.innerHTML = filtered.map(t => { const i = tasks.indexOf(t); return `<div class="task-item ${t.done?'done':''}"><div class="task-check ${t.done?'checked':''}" onclick="toggle(${i})"></div><span class="task-text">${t.text}</span><button class="delete-btn" onclick="remove(${i})">×</button></div>`; }).join(''); }
+    document.getElementById('stats-open').textContent = `${tasks.filter(t=>!t.done).length} פתוחות`;
+    document.getElementById('stats-done').textContent = `${tasks.filter(t=>t.done).length} הושלמו`;
   }
-
-  const pre = block.closest('pre');
-  const lineHeight = 22;
-  const offset = (lineNum - 3) * lineHeight;
-  pre.scrollTop = Math.max(0, offset);
-  pre.style.maxHeight = '600px';
-  pre.style.overflowY = 'auto';
-  window.scrollTo({ top: pre.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
-}
-
-function copyCode() {
-  const text = document.getElementById('code-block').innerText;
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = document.querySelector('.copy-btn');
-    btn.textContent = 'הועתק!';
-    setTimeout(() => btn.textContent = 'העתק קוד', 2000);
-  });
-}
+  function addTask() { const input = document.getElementById('new-task'); const text = input.value.trim(); if (!text) return; tasks.unshift({text, done: false}); input.value = ''; save(); render(); }
+  function toggle(i) { tasks[i].done = !tasks[i].done; save(); render(); }
+  function remove(i) { tasks.splice(i, 1); save(); render(); }
+  function setFilter(f, btn) { filter = f; document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); render(); }
+  render();
 </script>
 </body>
 </html>
